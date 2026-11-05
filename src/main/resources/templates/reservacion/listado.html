@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.reservaciones})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.reservaciones}, #{reservacion.subtituloPersonal})}"></section>
+        <main class="container py-4">
+            <form th:action="@{/reservacion/listado}" method="get" class="row g-2 mb-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="estado" class="form-label">[[#{reservacion.filtrar}]]</label>
+                    <select id="estado" name="estado" class="form-select" onchange="this.form.submit()">
+                        <option value="">[[#{reservacion.todos}]]</option>
+                        <option th:each="e : ${estados}" th:value="${e.name()}" th:selected="${e == estadoFiltro}" th:text="#{${'estado.' + e.name()}}"></option>
+                    </select>
+                </div>
+                <div class="col-auto"><a th:href="@{/reservacion/calendario}" class="btn btn-outline-evora"><i class="fa-regular fa-calendar-days"></i> [[#{plantilla.calendario}]]</a></div>
+            </form>
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{reservacion.listado}]] ([[${totalReservaciones}]])</h4></div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead><tr>
+                            <th>#</th><th>[[#{evento.fecha}]]</th><th>[[#{cotizacion.cliente}]]</th><th>[[#{evento.tipo}]]</th>
+                            <th>[[#{reservacion.estado}]]</th><th class="text-end">[[#{pago.total}]]</th><th class="text-end">[[#{pago.saldo}]]</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${reservaciones}">
+                                <td>[[${r.idReservacion}]]</td>
+                                <td>[[${#temporals.format(r.fechaEvento, 'dd/MM/yyyy')}]]<br/>
+                                    <small class="text-muted">[[${#temporals.format(r.horaInicio, 'HH:mm')}]] - [[${#temporals.format(r.horaFin, 'HH:mm')}]]</small></td>
+                                <td>[[${r.usuario.nombreCompleto}]]</td>
+                                <td>[[#{${'tipoEvento.' + r.tipoEvento.name()}}]]<br/><small class="text-muted">[[${r.cantidadInvitados}]] [[#{evento.personas}]]</small></td>
+                                <td><span th:replace="~{general/fragmentos :: badgeEstado(${r.estado})}"></span></td>
+                                <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${r.total})}"></span></td>
+                                <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${resumenes[r.idReservacion].saldo})}"></span></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-evora" th:href="@{/reservacion/detalle/{id}(id=${r.idReservacion})}"><i class="fa-solid fa-eye"></i> [[#{accion.verDetalle}]]</a>
+                                    <form th:if="${r.estado.name() == 'PENDIENTE'}" th:action="@{/reservacion/confirmar}" method="post" class="d-inline">
+                                        <input type="hidden" name="idReservacion" th:value="${r.idReservacion}"/>
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="fa-solid fa-check"></i> [[#{reservacion.confirmar}]]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${reservaciones.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">[[#{reservacion.vacia}]]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

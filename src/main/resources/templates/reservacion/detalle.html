@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{reservacion.detalle})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{reservacion.detalle}, ${#temporals.format(reservacion.fechaEvento, 'dd/MM/yyyy')})}"></section>
+        <main class="container py-4">
+            <div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
+                <a sec:authorize="hasRole('CLIENTE')" th:href="@{/reservacion/mis}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                <a sec:authorize="hasAnyRole('ADMIN','ENCARGADO')" th:href="@{/reservacion/listado}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> [[#{accion.imprimir}]]</button>
+                <!-- HU12: cancelar (cliente) -->
+                <form th:if="${puedeCancelar}" th:action="@{/reservacion/cancelar}" method="post" class="d-inline"
+                      th:data-confirm="#{reservacion.cancelar.confirmar}">
+                    <input type="hidden" name="idReservacion" th:value="${reservacion.idReservacion}"/>
+                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-ban"></i> [[#{reservacion.cancelar}]]</button>
+                </form>
+                <!-- HU16: actualizar detalles (personal) -->
+                <button type="button" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')" th:if="${editable}" class="btn btn-warning"
+                        data-bs-toggle="modal" data-bs-target="#actualizarModal"><i class="fas fa-pencil-alt"></i> [[#{reservacion.actualizar}]]</button>
+                <!-- HU15: registrar pago (personal) -->
+                <button type="button" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')" th:if="${reservacion.estado.name() != 'CANCELADA'}" class="btn btn-success"
+                        data-bs-toggle="modal" data-bs-target="#pagoModal"><i class="fa-solid fa-money-bill-wave"></i> [[#{pago.registrar}]]</button>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <!-- HU11: detalles del evento -->
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">[[#{reservacion.numero}]] #[[${reservacion.idReservacion}]]</h4>
+                            <span class="fs-6" th:replace="~{general/fragmentos :: badgeEstado(${reservacion.estado})}"></span>
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>[[#{evento.tipo}]]:</strong> [[#{${'tipoEvento.' + reservacion.tipoEvento.name()}}]]</li>
+                            <li class="list-group-item"><strong>[[#{evento.fecha}]]:</strong> [[${#temporals.format(reservacion.fechaEvento, 'EEEE dd/MM/yyyy')}]]</li>
+                            <li class="list-group-item"><strong>[[#{evento.horario}]]:</strong> [[${#temporals.format(reservacion.horaInicio, 'HH:mm')}]] - [[${#temporals.format(reservacion.horaFin, 'HH:mm')}]]</li>
+                            <li class="list-group-item"><strong>[[#{evento.invitados}]]:</strong> [[${reservacion.cantidadInvitados}]]</li>
+                            <li class="list-group-item"><strong>[[#{evento.paquete}]]:</strong>
+                                <span th:text="${reservacion.paquete != null} ? ${reservacion.paquete.nombre} : #{evento.sinPaquete}"></span></li>
+                            <li class="list-group-item">
+                                <strong>[[#{reservacion.serviciosContratados}]]:</strong>
+                                <ul class="mb-0 mt-1" th:if="${!serviciosContratados.isEmpty()}">
+                                    <li th:each="s : ${serviciosContratados}">[[${s.nombre}]]</li>
+                                </ul>
+                                <span class="text-muted" th:if="${serviciosContratados.isEmpty()}">[[#{reservacion.sinServicios}]]</span>
+                            </li>
+                            <li class="list-group-item" th:if="${reservacion.observaciones != null}"><strong>[[#{evento.observaciones}]]:</strong> [[${reservacion.observaciones}]]</li>
+                        </ul>
+                    </div>
+
+                    <!-- HU17: informacion del cliente (solo personal) -->
+                    <div class="card mb-4" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')">
+                        <div class="card-header"><h5 class="mb-0"><i class="fa-regular fa-address-card"></i> [[#{reservacion.datosCliente}]]</h5></div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>[[#{usuario.nombre}]]:</strong> [[${reservacion.usuario.nombreCompleto}]]</li>
+                            <li class="list-group-item"><strong>[[#{usuario.correo}]]:</strong> <a th:href="'mailto:' + ${reservacion.usuario.correo}">[[${reservacion.usuario.correo}]]</a></li>
+                            <li class="list-group-item"><strong>[[#{usuario.telefono}]]:</strong> [[${reservacion.usuario.telefono}]]</li>
+                        </ul>
+                    </div>
+
+                    <!-- HU18: cambiar estado (personal) -->
+                    <div class="card d-print-none" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')" th:if="${!estadosPermitidos.isEmpty()}">
+                        <div class="card-header"><h5 class="mb-0">[[#{reservacion.cambiarEstado}]]</h5></div>
+                        <div class="card-body d-flex flex-wrap gap-2">
+                            <form th:each="e : ${estadosPermitidos}" th:action="@{/reservacion/estado}" method="post"
+                                  th:data-confirm="#{reservacion.estado.confirmar}">
+                                <input type="hidden" name="idReservacion" th:value="${reservacion.idReservacion}"/>
+                                <input type="hidden" name="estado" th:value="${e.name()}"/>
+                                <button type="submit" class="btn"
+                                        th:classappend="${e.name() == 'CANCELADA'} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                        th:text="#{${'estado.' + e.name()}}"></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <!-- HU10: pagos y saldo -->
+                    <div class="card">
+                        <div class="card-header"><h4 class="mb-0"><i class="fa-solid fa-wallet"></i> [[#{pago.titulo}]]</h4></div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between"><span>[[#{pago.total}]]</span><strong><span th:replace="~{general/fragmentos :: dinero(${resumen.total})}"></span></strong></li>
+                            <li class="list-group-item d-flex justify-content-between"><span>[[#{pago.pagado}]]</span><strong class="text-success"><span th:replace="~{general/fragmentos :: dinero(${resumen.pagado})}"></span></strong></li>
+                            <li class="list-group-item d-flex justify-content-between"><span>[[#{pago.saldo}]]</span><strong class="fs-5" th:classappend="${resumen.saldo.signum() > 0} ? 'text-danger' : 'text-success'"><span th:replace="~{general/fragmentos :: dinero(${resumen.saldo})}"></span></strong></li>
+                        </ul>
+                        <div class="table-responsive" th:if="${!pagos.isEmpty()}">
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>[[#{pago.fecha}]]</th><th>[[#{pago.metodo}]]</th><th class="text-end">[[#{pago.monto}]]</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="p : ${pagos}">
+                                        <td>[[${#temporals.format(p.fechaPago, 'dd/MM/yyyy')}]]</td>
+                                        <td>[[#{${'metodo.' + p.metodo.name()}}]]<br/><small class="text-muted">[[${p.referencia}]]</small></td>
+                                        <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${p.monto})}"></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-body text-muted text-center" th:if="${pagos.isEmpty()}">[[#{pago.vacio}]]</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal: registrar pago (HU15) -->
+        <div class="modal fade" id="pagoModal" tabindex="-1" aria-hidden="true" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/pago/guardar}" method="post">
+                        <div class="modal-header bg-info text-white">
+                            <h5 class="modal-title">[[#{pago.registrar}]]</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="idReservacion" th:value="${reservacion.idReservacion}"/>
+                            <p class="text-muted">[[#{pago.saldo}]]: <strong><span th:replace="~{general/fragmentos :: dinero(${resumen.saldo})}"></span></strong></p>
+                            <div class="mb-3">
+                                <label for="pagoMonto" class="form-label">[[#{pago.monto}]]</label>
+                                <input type="number" id="pagoMonto" name="monto" class="form-control" min="0.01" step="0.01" th:max="${resumen.saldo}" required/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pagoFecha" class="form-label">[[#{pago.fecha}]]</label>
+                                <input type="date" id="pagoFecha" name="fechaPago" class="form-control" required/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pagoMetodo" class="form-label">[[#{pago.metodo}]]</label>
+                                <select id="pagoMetodo" name="metodo" class="form-select" required>
+                                    <option th:each="m : ${metodos}" th:value="${m.name()}" th:text="#{${'metodo.' + m.name()}}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pagoReferencia" class="form-label">[[#{pago.referencia}]]</label>
+                                <input type="text" id="pagoReferencia" name="referencia" class="form-control" maxlength="100"/>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: actualizar detalles del evento (HU16) -->
+        <div class="modal fade" id="actualizarModal" tabindex="-1" aria-hidden="true" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/reservacion/actualizar}" method="post">
+                        <div class="modal-header bg-warning">
+                            <h5 class="modal-title">[[#{reservacion.actualizar}]]</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="idReservacion" th:value="${reservacion.idReservacion}"/>
+                            <div class="mb-3">
+                                <label for="actTipo" class="form-label">[[#{evento.tipo}]]</label>
+                                <select id="actTipo" name="tipoEvento" class="form-select" required>
+                                    <option th:each="t : ${tipos}" th:value="${t.name()}" th:selected="${t == reservacion.tipoEvento}" th:text="#{${'tipoEvento.' + t.name()}}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="actInvitados" class="form-label">[[#{evento.invitados}]]</label>
+                                <input type="number" id="actInvitados" name="cantidadInvitados" class="form-control" min="1" th:max="${capacidad}" th:value="${reservacion.cantidadInvitados}" required/>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label for="actInicio" class="form-label">[[#{evento.horaInicio}]]</label>
+                                    <input type="time" id="actInicio" name="horaInicio" class="form-control" th:value="${#temporals.format(reservacion.horaInicio, 'HH:mm')}" required/>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label for="actFin" class="form-label">[[#{evento.horaFin}]]</label>
+                                    <input type="time" id="actFin" name="horaFin" class="form-control" th:value="${#temporals.format(reservacion.horaFin, 'HH:mm')}" required/>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="actObs" class="form-label">[[#{evento.observaciones}]]</label>
+                                <textarea id="actObs" name="observaciones" class="form-control" rows="3" maxlength="2000" th:text="${reservacion.observaciones}"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

@@ -1,0 +1,94 @@
+/* Evora - estilos propios sobre Bootstrap 5 */
+:root {
+    --ev-ciruela: #4b1d3f;
+    --ev-ciruela-oscuro: #35132c;
+    --ev-dorado: #b8923f;
+    --ev-dorado-claro: #d9b45f;
+    --ev-marfil: #faf6ef;
+    --ev-tinta: #2b2230;
+}
+
+body {
+    background-color: var(--ev-marfil);
+    color: var(--ev-tinta);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1 0 auto; }
+
+h1, h2, h3, h4, .navbar-brand, .hero-titulo {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Barra de navegacion ---------- */
+.navbar-evora { background-color: var(--ev-ciruela); }
+.navbar-evora .navbar-brand { color: var(--ev-dorado-claro); font-size: 1.5rem; letter-spacing: .04em; }
+.navbar-evora .nav-link { color: #f1e7ef; }
+.navbar-evora .nav-link:hover, .navbar-evora .nav-link:focus { color: var(--ev-dorado-claro); }
+.navbar-evora .navbar-toggler { border-color: rgba(255,255,255,.4); }
+.navbar-evora .navbar-toggler-icon { filter: invert(1); }
+
+/* ---------- Botones ---------- */
+.btn-evora { background-color: var(--ev-ciruela); border-color: var(--ev-ciruela); color: #fff; }
+.btn-evora:hover, .btn-evora:focus { background-color: var(--ev-ciruela-oscuro); border-color: var(--ev-ciruela-oscuro); color: #fff; }
+.btn-dorado { background-color: var(--ev-dorado); border-color: var(--ev-dorado); color: #fff; }
+.btn-dorado:hover { background-color: #9d7a31; border-color: #9d7a31; color: #fff; }
+.btn-outline-evora { color: var(--ev-ciruela); border-color: var(--ev-ciruela); }
+.btn-outline-evora:hover { background-color: var(--ev-ciruela); color: #fff; }
+
+/* ---------- Encabezados de pagina ---------- */
+.encabezado-pagina {
+    background: linear-gradient(120deg, var(--ev-ciruela) 0%, #6d2b5b 100%);
+    color: #fff;
+    padding: 1.6rem 0;
+    border-bottom: 4px solid var(--ev-dorado);
+}
+.encabezado-pagina h1 { font-size: 1.9rem; margin: 0; }
+.encabezado-pagina p { margin: .25rem 0 0; opacity: .85; }
+
+.hero {
+    background: radial-gradient(circle at 80% 20%, rgba(217,180,95,.35), transparent 45%),
+                linear-gradient(135deg, var(--ev-ciruela-oscuro) 0%, var(--ev-ciruela) 55%, #7a3366 100%);
+    color: #fff;
+    padding: 5rem 0 4.5rem;
+}
+.hero-titulo { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.hero .lead { max-width: 40rem; opacity: .92; }
+
+/* ---------- Tarjetas ---------- */
+.card { border: 1px solid #eadfe6; box-shadow: 0 2px 8px rgba(75,29,63,.06); }
+.card-header { background-color: #f4ebf2; border-bottom: 1px solid #eadfe6; }
+.tarjeta-precio { font-family: Georgia, serif; font-size: 1.6rem; color: var(--ev-ciruela); }
+.imagen-placeholder {
+    height: 140px;
+    background: linear-gradient(135deg, #efe3ec, #f7efe0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem; color: var(--ev-dorado);
+}
+.icono-estadistica { font-size: 1.6rem; color: var(--ev-dorado); }
+
+/* ---------- Calendario ---------- */
+.calendario { table-layout: fixed; background: #fff; }
+.calendario th { text-align: center; background: var(--ev-ciruela); color: #fff; font-weight: 500; text-transform: capitalize; }
+.calendario td { height: 5.4rem; vertical-align: top; padding: .25rem .4rem; border: 1px solid #eadfe6; font-size: .85rem; }
+.calendario .numero-dia { font-weight: 600; }
+.dia-otro-mes { background: #f6f2f5; color: #b5a9b1; }
+.dia-pasado { background: #f1eef0; color: #8c8189; }
+.dia-disponible { background: #eaf6ee; }
+.dia-disponible a { text-decoration: none; display: block; height: 100%; color: #1c6b3a; }
+.dia-disponible:hover { background: #d6eddd; }
+.dia-ocupado { background: #fbe9ec; color: #8b1e35; }
+.dia-pendiente { background: #fff4d9; color: #7a5a00; }
+.dia-confirmada { background: #fbe9ec; color: #8b1e35; }
+.dia-completada { background: #e8eaf0; color: #3c4560; }
+.dia-hoy .numero-dia { background: var(--ev-dorado); color: #fff; border-radius: 50%; padding: 0 .4rem; }
+.leyenda-color { display: inline-block; width: .9rem; height: .9rem; border: 1px solid #d3c6cf; border-radius: 3px; vertical-align: middle; margin-right: .25rem; }
+
+/* ---------- Varios ---------- */
+.precio-total-estimado { font-family: Georgia, serif; font-size: 1.8rem; color: var(--ev-ciruela); }
+.lista-caracteristicas li { margin-bottom: .35rem; }
+footer.pie { background: var(--ev-ciruela-oscuro); color: #d9cbd5; flex-shrink: 0; }
+.table thead th { white-space: nowrap; }
+@media print { .navbar, footer, .d-print-none { display: none !important; } }

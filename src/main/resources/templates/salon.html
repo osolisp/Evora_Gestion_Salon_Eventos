@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.salon})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(${salon['nombre']}, #{salon.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header"><h4 class="mb-0">[[#{salon.descripcion}]]</h4></div>
+                        <div class="card-body"><p class="mb-0 fs-5">[[${salon['descripcion']}]]</p></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h4 class="mb-0">[[#{salon.caracteristicas}]]</h4></div>
+                        <div class="card-body">
+                            <ul class="lista-caracteristicas list-unstyled row row-cols-1 row-cols-md-2 mb-0">
+                                <li class="col" th:each="c : ${#strings.listSplit(salon['caracteristicas'], ';')}">
+                                    <i class="fa-solid fa-circle-check text-success"></i> [[${c}]]
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header"><h4 class="mb-0">[[#{salon.datos}]]</h4></div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><i class="fa-solid fa-location-dot icono-estadistica"></i> <strong>[[#{salon.ubicacion}]]</strong><br/>[[${salon['ubicacion']}]]</li>
+                            <li class="list-group-item"><i class="fa-solid fa-users icono-estadistica"></i> <strong>[[#{salon.capacidad}]]</strong><br/>[[${salon['capacidad']}]] [[#{salon.personas}]]</li>
+                            <li class="list-group-item"><i class="fa-regular fa-clock icono-estadistica"></i> <strong>[[#{salon.horario}]]</strong><br/>[[${salon['horario']}]]</li>
+                            <li class="list-group-item"><i class="fa-solid fa-phone icono-estadistica"></i> <strong>[[#{salon.contacto}]]</strong><br/>[[${salon['telefono']}]]<br/>[[${salon['correo']}]]</li>
+                        </ul>
+                    </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <a th:href="@{/calendario}" class="btn btn-evora"><i class="fa-regular fa-calendar-check"></i> [[#{index.verDisponibilidad}]]</a>
+                        <a th:href="@{/paquetes}" class="btn btn-outline-evora">[[#{index.verPaquetes}]]</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

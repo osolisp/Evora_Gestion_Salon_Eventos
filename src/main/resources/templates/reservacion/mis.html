@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.misreservaciones})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.misreservaciones}, #{reservacion.subtituloMis})}"></section>
+        <main class="container py-4">
+            <div class="mb-3">
+                <a th:href="@{/calendario}" class="btn btn-evora"><i class="fa-solid fa-plus"></i> [[#{reservacion.nueva}]]</a>
+            </div>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead><tr>
+                            <th>#</th><th>[[#{evento.fecha}]]</th><th>[[#{evento.tipo}]]</th><th>[[#{reservacion.estado}]]</th>
+                            <th class="text-end">[[#{pago.total}]]</th><th class="text-end">[[#{pago.saldo}]]</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${reservaciones}">
+                                <td>[[${r.idReservacion}]]</td>
+                                <td>[[${#temporals.format(r.fechaEvento, 'dd/MM/yyyy')}]]<br/>
+                                    <small class="text-muted">[[${#temporals.format(r.horaInicio, 'HH:mm')}]] - [[${#temporals.format(r.horaFin, 'HH:mm')}]]</small></td>
+                                <td>[[#{${'tipoEvento.' + r.tipoEvento.name()}}]]</td>
+                                <td><span th:replace="~{general/fragmentos :: badgeEstado(${r.estado})}"></span></td>
+                                <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${r.total})}"></span></td>
+                                <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${resumenes[r.idReservacion].saldo})}"></span></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-evora" th:href="@{/reservacion/detalle/{id}(id=${r.idReservacion})}"><i class="fa-solid fa-eye"></i> [[#{accion.verDetalle}]]</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${reservaciones.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">[[#{reservacion.vacia}]]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

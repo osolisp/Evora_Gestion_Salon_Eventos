@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.paquetes})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.paquetes}, #{paquetes.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="alert alert-light border">
+                <i class="fa-solid fa-circle-info text-primary"></i>
+                [[#{paquetes.base}]]
+                <strong th:replace="~{general/fragmentos :: dinero(${precioBase})}"></strong>.
+                [[#{paquetes.baseTexto}]]
+            </div>
+
+            <h2 class="mb-3">[[#{paquetes.titulo}]]</h2>
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-4" th:each="p : ${paquetes}">
+                    <div class="card h-100">
+                        <img th:if="${p.rutaImagen != null and p.rutaImagen != ''}" th:src="${p.rutaImagen}" class="card-img-top" alt="" style="height:140px;object-fit:cover"/>
+                        <div th:unless="${p.rutaImagen != null and p.rutaImagen != ''}" class="imagen-placeholder"><i class="fa-solid fa-gift"></i></div>
+                        <div class="card-body">
+                            <h5 class="card-title">[[${p.nombre}]]</h5>
+                            <p class="card-text text-muted">[[${p.descripcion}]]</p>
+                            <h6>[[#{paquetes.incluye}]]</h6>
+                            <ul class="small mb-0">
+                                <li th:each="s : ${p.servicios}">[[${s.nombre}]]</li>
+                                <li th:if="${p.servicios.isEmpty()}" class="text-muted">[[#{paquetes.sinServicios}]]</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-white border-0 pb-3">
+                            <span class="tarjeta-precio"><span th:replace="~{general/fragmentos :: dinero(${p.precio})}"></span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 text-center text-muted" th:if="${paquetes.isEmpty()}">[[#{lista.vacia}]]</div>
+            </div>
+
+            <h2 class="mb-3">[[#{paquetes.servicios}]]</h2>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead><tr><th>[[#{servicio.nombre}]]</th><th>[[#{servicio.descripcion}]]</th><th class="text-end">[[#{servicio.precio}]]</th></tr></thead>
+                        <tbody>
+                            <tr th:each="s : ${servicios}">
+                                <td><strong>[[${s.nombre}]]</strong></td>
+                                <td>[[${s.descripcion}]]</td>
+                                <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${s.precio})}"></span></td>
+                            </tr>
+                            <tr th:if="${servicios.isEmpty()}"><td colspan="3" class="text-center text-muted">[[#{lista.vacia}]]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a th:href="@{/cotizacion/nueva}" class="btn btn-evora btn-lg" sec:authorize="hasRole('CLIENTE')">[[#{paquetes.cotizar}]]</a>
+                <a th:href="@{/registro/nuevo}" class="btn btn-evora btn-lg" sec:authorize="isAnonymous()">[[#{paquetes.registrarse}]]</a>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

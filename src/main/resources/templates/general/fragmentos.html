@@ -1,0 +1,168 @@
+<!-- Fragmento #1: head de todas las paginas, incluye Bootstrap, iconos, jQuery y las rutinas JS -->
+<head th:fragment="head(titulo)">
+    <title>[[${titulo}]] | Évora</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/svg+xml" th:href="@{/fav/favicon.svg}"/>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/webjars/font-awesome/css/all.css}" rel="stylesheet"/>
+    <link th:href="@{/css/estilos.css}" rel="stylesheet"/>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/js/rutinas.js}"></script>
+</head>
+
+<!-- Fragmento #2: encabezado con el menu segun el rol del usuario -->
+<header th:fragment="header" class="d-print-none">
+    <nav class="navbar navbar-expand-lg navbar-evora">
+        <div class="container">
+            <a th:href="@{/}" class="navbar-brand"><i class="fa-solid fa-champagne-glasses"></i> [[#{aplicacion.titulo}]]</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+                    aria-controls="navbarCollapse" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <!-- Enlaces para todos -->
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/salon}">[[#{plantilla.salon}]]</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/paquetes}">[[#{plantilla.paquetes}]]</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/calendario}">[[#{plantilla.disponibilidad}]]</a></li>
+
+                    <!-- Cliente -->
+                    <li class="nav-item" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/cotizacion/nueva}">[[#{plantilla.cotizar}]]</a></li>
+                    <li class="nav-item" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/cotizacion/mis}">[[#{plantilla.miscotizaciones}]]</a></li>
+                    <li class="nav-item" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/reservacion/mis}">[[#{plantilla.misreservaciones}]]</a></li>
+
+                    <!-- Personal del salon (administrador y encargado) -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')">
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                            [[#{plantilla.gestion}]]</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/reservacion/calendario}"><i class="fa-regular fa-calendar-days"></i> [[#{plantilla.calendario}]]</a></li>
+                            <li><a class="dropdown-item" th:href="@{/reservacion/listado}"><i class="fa-solid fa-list-check"></i> [[#{plantilla.reservaciones}]]</a></li>
+                            <li><a class="dropdown-item" th:href="@{/cotizacion/listado}"><i class="fa-solid fa-file-invoice-dollar"></i> [[#{plantilla.cotizaciones}]]</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Solo administrador -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                            [[#{plantilla.admin}]]</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/servicio/listado}"><i class="fa-solid fa-bell-concierge"></i> [[#{plantilla.servicios}]]</a></li>
+                            <li><a class="dropdown-item" th:href="@{/paquete/listado}"><i class="fa-solid fa-gift"></i> [[#{plantilla.paquetesAdmin}]]</a></li>
+                            <li><a class="dropdown-item" th:href="@{/usuario/listado}"><i class="fa-solid fa-users"></i> [[#{plantilla.usuarios}]]</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                            <i class="fa-solid fa-globe"></i> [[#{plantilla.idioma}]]</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="cambiarIdioma('es'); return false;">Español</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="cambiarIdioma('en'); return false;">English</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAnonymous()">
+                        <a class="nav-link" th:href="@{/login}"><i class="fa-solid fa-right-to-bracket"></i> [[#{plantilla.ingresar}]]</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAnonymous()">
+                        <a class="btn btn-dorado btn-sm ms-lg-2" th:href="@{/registro/nuevo}">[[#{plantilla.registrarse}]]</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="navbar-text me-2 text-white-50"><i class="fa-regular fa-user"></i> <span sec:authentication="name"></span></span>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="fa-solid fa-right-from-bracket"></i> [[#{plantilla.salir}]]</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Fragmento #3: encabezado de pagina con titulo y subtitulo -->
+<section th:fragment="tituloPagina(titulo, subtitulo)" class="encabezado-pagina d-print-none">
+    <div class="container">
+        <h1>[[${titulo}]]</h1>
+        <p th:if="${subtitulo != null and subtitulo != ''}">[[${subtitulo}]]</p>
+    </div>
+</section>
+
+<!-- Fragmento #4: footer -->
+<footer th:fragment="footer" class="pie py-3 mt-5 d-print-none">
+    <div class="container text-center">
+        <small>[[#{plantilla.derechos}]] &copy;</small>
+    </div>
+</footer>
+
+<!-- Fragmento #5: ventana tipo Toast para mostrar mensajes al usuario (flash: error / todoOk) -->
+<section th:fragment="mostrarToast">
+    <div aria-live="polite" aria-atomic="true"
+         class="position-fixed top-50 start-50 translate-middle" style="z-index: 1080;">
+        <div th:if="${error}" class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header text-white bg-danger">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> <strong class="me-auto">[[#{error}]]</strong>
+            </div>
+            <div class="toast-body">
+                <p>[[${error}]]</p>
+                <div class="mt-2 pt-2 border-top text-center">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">[[#{accion.cerrar}]]</button>
+                </div>
+            </div>
+        </div>
+        <div th:if="${todoOk}" class="toast show" role="status" aria-live="polite" aria-atomic="true">
+            <div class="toast-header text-white bg-success">
+                <i class="fa-solid fa-square-check me-2"></i> <strong class="me-auto">[[#{atencion}]]</strong>
+            </div>
+            <div class="toast-body">
+                <p>[[${todoOk}]]</p>
+                <div class="mt-2 pt-2 border-top text-center">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">[[#{accion.cerrar}]]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #6: ventana modal para confirmar la eliminacion de un registro -->
+<section th:fragment="confirmarEliminar(accionEliminar, nombreId)">
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="${accionEliminar}" method="post">
+                    <input type="hidden" th:attr="name=${nombreId}" id="modalId"/>
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title" id="modalLabel"><i class="fa-solid fa-circle-exclamation"></i> [[#{accion.confirmar}]]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>[[#{accion.confirmar.texto1}]]<strong id="modalDescripcion"></strong>?</p>
+                        <h6>[[#{accion.confirmar.texto2}]]</h6>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #7: etiqueta de color segun el estado (reservacion o cotizacion) -->
+<span th:fragment="badgeEstado(estado)" class="badge"
+      th:classappend="${estado.name() == 'PENDIENTE'} ? 'text-bg-warning' :
+                      (${estado.name() == 'CONFIRMADA'} ? 'text-bg-success' :
+                      (${estado.name() == 'COMPLETADA'} ? 'text-bg-secondary' :
+                      (${estado.name() == 'RESPONDIDA'} ? 'text-bg-info' : 'text-bg-danger')))"
+      th:text="#{${'estado.' + estado.name()}}"></span>
+
+<!-- Fragmento #8: formato de dinero (simbolo de la moneda + monto con 2 decimales) -->
+<span th:fragment="dinero(valor)"
+      th:text="|#{moneda.simbolo}${#numbers.formatDecimal(valor, 1, 'COMMA', 2, 'POINT')}|"></span>

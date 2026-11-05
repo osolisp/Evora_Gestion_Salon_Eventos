@@ -1,0 +1,116 @@
+<!-- 1. Boton y formulario unificado (modal) para crear y modificar usuarios -->
+<section th:fragment="formulario">
+    <div class="container py-3">
+        <button type="button" class="btn btn-evora" data-bs-toggle="modal" data-bs-target="#usuarioModal"
+                data-modo="agregar" th:data-titulo="#{usuario.agregar}">
+            <i class="fa-solid fa-user-plus"></i> [[#{usuario.agregar}]]
+        </button>
+    </div>
+    <div class="modal fade" id="usuarioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="usuarioForm" method="post" th:action="@{/usuario/guardar}" autocomplete="off">
+                    <div class="modal-header">
+                        <h5 class="modal-title"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="usuarioId" name="idUsuario"/>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="usuarioNombre" class="form-label">[[#{usuario.nombre}]]</label>
+                                <input type="text" id="usuarioNombre" name="nombre" class="form-control" maxlength="40" required/>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="usuarioApellidos" class="form-label">[[#{usuario.apellidos}]]</label>
+                                <input type="text" id="usuarioApellidos" name="apellidos" class="form-control" maxlength="60" required/>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="usuarioCorreo" class="form-label">[[#{usuario.correo}]]</label>
+                                <input type="email" id="usuarioCorreo" name="correo" class="form-control" maxlength="75" required/>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="usuarioTelefono" class="form-label">[[#{usuario.telefono}]]</label>
+                                <input type="text" id="usuarioTelefono" name="telefono" class="form-control" maxlength="25"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="usuarioRol" class="form-label">[[#{usuario.rol}]]</label>
+                                <select id="usuarioRol" name="rol" class="form-select" required>
+                                    <option th:each="r : ${roles}" th:value="${r.rol}" th:text="#{${'rol.' + r.rol}}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="usuarioPassword" class="form-label">[[#{usuario.password}]]</label>
+                                <input type="password" id="usuarioPassword" name="password" class="form-control" minlength="8" autocomplete="new-password"/>
+                                <div class="form-text">[[#{usuario.password.dejarVacio}]]</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input type="checkbox" id="usuarioActivo" name="activo" class="form-check-input" role="switch"/>
+                                    <label for="usuarioActivo" class="form-check-label">[[#{usuario.activo}]]</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Listado de usuarios -->
+<section th:fragment="listado" class="container pb-3">
+    <div class="row g-3">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{usuario.listado}]]</h4></div>
+                <div class="card-body">
+                    <div class="table-responsive" th:if="${usuarios != null and !usuarios.empty}">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead><tr>
+                                <th>#</th><th>[[#{usuario.nombre}]]</th><th>[[#{usuario.correo}]]</th>
+                                <th>[[#{usuario.rol}]]</th><th>[[#{usuario.activo}]]</th><th></th>
+                            </tr></thead>
+                            <tbody>
+                                <tr th:each="u : ${usuarios}">
+                                    <td>[[${u.idUsuario}]]</td>
+                                    <td>[[${u.nombreCompleto}]]<br/><small class="text-muted">[[${u.telefono}]]</small></td>
+                                    <td>[[${u.correo}]]</td>
+                                    <td><span class="badge text-bg-dark" th:text="#{${'rol.' + u.rolPrincipal}}"></span></td>
+                                    <td><span class="badge" th:classappend="${u.activo} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${u.activo} ? #{estado.activo} : #{estado.inactivo}"></span></td>
+                                    <td>
+                                        <button type="button" class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#usuarioModal"
+                                                data-modo="editar"
+                                                th:data-titulo="#{accion.actualizar}"
+                                                th:data-id="${u.idUsuario}"
+                                                th:data-nombre="${u.nombre}"
+                                                th:data-apellidos="${u.apellidos}"
+                                                th:data-correo="${u.correo}"
+                                                th:data-telefono="${u.telefono != null ? u.telefono : ''}"
+                                                th:data-rol="${u.rolPrincipal}"
+                                                th:data-activo="${u.activo}">
+                                            <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${usuarios == null or usuarios.empty}"><span>[[#{lista.vacia}]]</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card text-center text-white" style="background:var(--ev-ciruela)">
+                <div class="card-body"><h5>[[#{usuario.total}]]</h5>
+                    <h4 class="fs-2"><i class="fa-solid fa-users"></i> [[${totalUsuarios}]]</h4></div>
+            </div>
+        </div>
+    </div>
+</section>

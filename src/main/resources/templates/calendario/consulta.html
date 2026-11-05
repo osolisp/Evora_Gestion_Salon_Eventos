@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.disponibilidad})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.disponibilidad}, #{calendario.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form th:action="@{/calendario}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label for="fecha" class="form-label">[[#{calendario.consultarFecha}]]</label>
+                            <input type="date" id="fecha" name="fecha" class="form-control" th:value="${fechaConsultada}" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-evora"><i class="fa-solid fa-magnifying-glass"></i> [[#{accion.buscar}]]</button>
+                        </div>
+                    </form>
+                    <div th:if="${fechaConsultada != null}" class="mt-3">
+                        <div th:if="${fechaDisponible}" class="alert alert-success mb-0">
+                            <i class="fa-solid fa-circle-check"></i>
+                            [[${#temporals.format(fechaConsultada, 'dd/MM/yyyy')}]]: <strong>[[#{calendario.disponible}]]</strong>.
+                            <span sec:authorize="isAnonymous() or hasRole('CLIENTE')">
+                                <a th:href="@{/reservacion/nueva(fecha=${fechaConsultada})}" class="alert-link">[[#{calendario.reservarEsta}]]</a>
+                            </span>
+                        </div>
+                        <div th:if="${!fechaDisponible and !fechaPasada}" class="alert alert-danger mb-0">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            [[${#temporals.format(fechaConsultada, 'dd/MM/yyyy')}]]: <strong>[[#{calendario.reservada}]]</strong>.
+                        </div>
+                        <div th:if="${fechaPasada}" class="alert alert-secondary mb-0">
+                            <i class="fa-solid fa-clock-rotate-left"></i> [[#{calendario.fechaPasada}]]
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:replace="~{calendario/fragmentos :: grilla(false)}"></div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.registrarse})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header text-center"><h3 class="mb-0"><i class="fa-solid fa-user-plus"></i> [[#{registro.titulo}]]</h3></div>
+                        <div class="card-body p-4">
+                            <p class="text-muted">[[#{registro.texto}]]</p>
+                            <form th:action="@{/registro/crear}" th:object="${usuarioForm}" method="post" class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="nombre" class="form-label">[[#{usuario.nombre}]]</label>
+                                    <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="40" required
+                                           th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"/>
+                                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="apellidos" class="form-label">[[#{usuario.apellidos}]]</label>
+                                    <input type="text" id="apellidos" th:field="*{apellidos}" class="form-control" maxlength="60" required
+                                           th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid'"/>
+                                    <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="correo" class="form-label">[[#{usuario.correo}]]</label>
+                                    <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="75" required
+                                           th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'"/>
+                                    <div class="invalid-feedback" th:errors="*{correo}"></div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="telefono" class="form-label">[[#{usuario.telefono}]]</label>
+                                    <input type="text" id="telefono" th:field="*{telefono}" class="form-control" maxlength="25"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label">[[#{usuario.password}]]</label>
+                                    <input type="password" id="password" name="password" class="form-control" minlength="8" required/>
+                                    <div class="form-text">[[#{usuario.password.ayuda}]]</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="confirmarPassword" class="form-label">[[#{usuario.confirmar}]]</label>
+                                    <input type="password" id="confirmarPassword" name="confirmarPassword" class="form-control" minlength="8" required/>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-evora w-100"><i class="fa-solid fa-check"></i> [[#{accion.registrar}]]</button>
+                                </div>
+                            </form>
+                            <p class="text-center mt-3 mb-0">[[#{registro.yaTiene}]] <a th:href="@{/login}">[[#{login.login}]]</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

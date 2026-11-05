@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.servicios})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{servicio.listado}, #{servicio.subtitulo})}"></section>
+        <main>
+            <section th:replace="~{servicio/fragmentos :: formulario}"></section>
+            <section th:replace="~{servicio/fragmentos :: listado}"></section>
+        </main>
+        <section th:replace="~{general/fragmentos :: confirmarEliminar(@{/servicio/eliminar},'idServicio')}"></section>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        <script th:src="@{/js/modulos/servicio.js}"></script>
+    </body>
+</html>
