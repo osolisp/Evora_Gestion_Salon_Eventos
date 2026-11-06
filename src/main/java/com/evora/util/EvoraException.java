@@ -11,11 +11,13 @@ public class EvoraException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
     private final String clave;
-    private final transient Object[] args;
-
-    public EvoraException(String clave, Object... args) {
+    private final transient Object[]args;
+    
+    public EvoraException(String clave, Object... args){
         super(clave);
         this.clave = clave;
         this.args = args;
     }
 }
+
+ 
