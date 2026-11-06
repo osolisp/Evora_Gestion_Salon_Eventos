@@ -3,7 +3,7 @@ package com.evora.util;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-/** Utilidades de fecha con la zona horaria del salon (Costa Rica). */
+/** Utilidades de fecha con la zona horaria del salón (Costa Rica) */
 public final class Fechas {
 
     public static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
