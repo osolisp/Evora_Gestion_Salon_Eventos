@@ -26,7 +26,8 @@ public class DiaCalendario {
     private final String detalle;
 
     /** Clase CSS de la celda segun el estado del dia. */
-    public String claseCss(boolean personal) {
+
+public String claseCss(boolean personal) {
         StringBuilder css = new StringBuilder();
         if (!delMes) {
             css.append("dia-otro-mes");
