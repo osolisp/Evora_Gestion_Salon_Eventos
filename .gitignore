@@ -1,9 +1,45 @@
+# Compilación (Maven)
 target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+
+# IntelliJ IDEA
 .idea/
 *.iml
+*.iws
+*.ipr
+out/
+
+# NetBeans
 nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Eclipse / Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+bin/
+
+# VS Code
 .vscode/
+
+# Sistema operativo
 .DS_Store
+Thumbs.db
+
+# Logs
 *.log
-# Credenciales: nunca subir a GitHub
+
+# Credenciales y configuración local: nunca subir a GitHub
 src/main/resources/firebase/*.json
+.env
+application-local.properties
