@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.cotizar})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{cotizacion.nueva}, #{cotizacion.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <form id="solicitudForm" th:action="@{/cotizacion/guardar}" method="post" class="row g-3"
+                                  th:data-base="${precioBase}" th:data-simbolo="#{moneda.simbolo}">
+                                <div class="col-md-6">
+                                    <label for="fechaEvento" class="form-label">[[#{evento.fecha}]]</label>
+                                    <input type="date" id="fechaEvento" name="fechaEvento" class="form-control" th:value="${fecha}" required/>
+                                </div>
+                                <div class="col-md-6"></div>
+                                <th:block th:replace="~{general/solicitud :: opcionesEvento}"></th:block>
+                                <div class="col-12 d-flex gap-2">
+                                    <button type="submit" class="btn btn-evora"><i class="fa-solid fa-paper-plane"></i> [[#{cotizacion.enviar}]]</button>
+                                    <a th:href="@{/cotizacion/mis}" class="btn btn-outline-secondary">[[#{accion.cancelar}]]</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        <script th:src="@{/js/modulos/solicitud.js}"></script>
+    </body>
+</html>

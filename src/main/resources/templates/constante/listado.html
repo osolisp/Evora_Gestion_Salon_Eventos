@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.constantes})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{constante.listado}, #{constante.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="mb-3">
+                <button type="button" class="btn btn-evora" data-bs-toggle="modal" data-bs-target="#constanteModal"
+                        data-modo="agregar" th:data-titulo="#{constante.agregar}"><i class="fa-solid fa-plus"></i> [[#{constante.agregar}]]</button>
+            </div>
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{constante.listado}]] ([[${totalConstantes}]])</h4></div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead><tr><th>#</th><th>[[#{constante.atributo}]]</th><th>[[#{constante.valor}]]</th><th></th></tr></thead>
+                        <tbody>
+                            <tr th:each="c : ${constantes}">
+                                <td>[[${c.idConstante}]]</td>
+                                <td><code>[[${c.atributo}]]</code></td>
+                                <td style="max-width: 420px;"><span class="d-inline-block text-truncate" style="max-width:100%">[[${c.valor}]]</span></td>
+                                <td>
+                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#constanteModal"
+                                            data-modo="editar" th:data-titulo="#{accion.actualizar}"
+                                            th:data-id="${c.idConstante}" th:data-atributo="${c.atributo}" th:data-valor="${c.valor}">
+                                        <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <div class="modal fade" id="constanteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="constanteForm" method="post" th:action="@{/constante/guardar}">
+                        <div class="modal-header">
+                            <h5 class="modal-title"></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="constanteId" name="idConstante"/>
+                            <div class="mb-3">
+                                <label for="constanteAtributo" class="form-label">[[#{constante.atributo}]]</label>
+                                <input type="text" id="constanteAtributo" name="atributo" class="form-control" maxlength="50" required/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="constanteValor" class="form-label">[[#{constante.valor}]]</label>
+                                <textarea id="constanteValor" name="valor" class="form-control" rows="4" maxlength="1000" required></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        <script th:src="@{/js/modulos/constante.js}"></script>
+    </body>
+</html>

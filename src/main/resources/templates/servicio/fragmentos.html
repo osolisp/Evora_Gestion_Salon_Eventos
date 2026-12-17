@@ -1,0 +1,109 @@
+<!-- 1. Boton y formulario unificado (modal) para agregar y modificar servicios -->
+<section th:fragment="formulario">
+    <div class="container py-3">
+        <button type="button" class="btn btn-evora" data-bs-toggle="modal" data-bs-target="#servicioModal"
+                data-modo="agregar" th:data-titulo="#{servicio.agregar}">
+            <i class="fa-solid fa-plus"></i> [[#{servicio.agregar}]]
+        </button>
+    </div>
+    <div class="modal fade" id="servicioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="servicioForm" method="post" th:action="@{/servicio/guardar}" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="servicioId" name="idServicio"/>
+                        <div class="mb-3">
+                            <label for="servicioNombre" class="form-label">[[#{servicio.nombre}]]</label>
+                            <input type="text" id="servicioNombre" name="nombre" class="form-control" maxlength="80" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="servicioDescripcion" class="form-label">[[#{servicio.descripcion}]]</label>
+                            <textarea id="servicioDescripcion" name="descripcion" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="servicioPrecio" class="form-label">[[#{servicio.precio}]]</label>
+                            <input type="number" id="servicioPrecio" name="precio" class="form-control" min="0" step="0.01" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="servicioImagenFile" class="form-label">[[#{servicio.imagen}]]</label>
+                            <input type="hidden" id="servicioRutaImagen" name="rutaImagen"/>
+                            <input type="file" id="servicioImagenFile" name="imagenFile" class="form-control" accept="image/*"/>
+                            <div class="form-text">[[#{imagen.ayuda}]]</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input type="checkbox" id="servicioActivo" name="activo" class="form-check-input" role="switch"/>
+                            <label for="servicioActivo" class="form-check-label">[[#{servicio.activo}]]</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Listado de servicios -->
+<section th:fragment="listado" class="container pb-3">
+    <div class="row g-3">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{servicio.listado}]]</h4></div>
+                <div class="card-body">
+                    <div class="table-responsive" th:if="${servicios != null and !servicios.empty}">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead><tr>
+                                <th>#</th><th>[[#{servicio.nombre}]]</th><th class="text-end">[[#{servicio.precio}]]</th>
+                                <th>[[#{servicio.activo}]]</th><th></th>
+                            </tr></thead>
+                            <tbody>
+                                <tr th:each="s : ${servicios}">
+                                    <td>[[${s.idServicio}]]</td>
+                                    <td>
+                                        <img th:if="${s.rutaImagen != null and s.rutaImagen != ''}" th:src="@{${s.rutaImagen}}" alt="" class="rounded me-2 float-start" style="width:44px;height:44px;object-fit:cover"/>
+                                        <strong>[[${s.nombre}]]</strong><br/><small class="text-muted">[[${s.descripcion}]]</small></td>
+                                    <td class="text-end"><span th:replace="~{general/fragmentos :: dinero(${s.precio})}"></span></td>
+                                    <td><span class="badge" th:classappend="${s.activo} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${s.activo} ? #{estado.activo} : #{estado.inactivo}"></span></td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#servicioModal"
+                                                data-modo="editar"
+                                                th:data-titulo="#{accion.actualizar}"
+                                                th:data-id="${s.idServicio}"
+                                                th:data-nombre="${s.nombre}"
+                                                th:data-descripcion="${s.descripcion}"
+                                                th:data-precio="${s.precio}"
+                                                th:data-imagen="${s.rutaImagen != null ? s.rutaImagen : ''}"
+                                                th:data-activo="${s.activo}">
+                                            <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${s.idServicio}"
+                                                th:data-bs-descripcion="${s.nombre}">
+                                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${servicios == null or servicios.empty}"><span>[[#{lista.vacia}]]</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card text-center text-white" style="background:var(--ev-ciruela)">
+                <div class="card-body"><h5>[[#{servicio.total}]]</h5>
+                    <h4 class="fs-2"><i class="fa-solid fa-bell-concierge"></i> [[${totalServicios}]]</h4></div>
+            </div>
+        </div>
+    </div>
+</section>

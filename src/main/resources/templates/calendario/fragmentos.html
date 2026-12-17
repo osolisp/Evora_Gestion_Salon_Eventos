@@ -1,0 +1,47 @@
+<!-- Cuadricula mensual. personal=true muestra cliente/estado y enlaza al detalle; false es la vista publica -->
+<section th:fragment="grilla(personal)">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-print-none"
+         th:with="base=${personal} ? '/reservacion/calendario' : '/calendario'">
+        <a class="btn btn-outline-evora" th:href="@{${base}(mes=${mesAnterior})}"><i class="fa-solid fa-chevron-left"></i></a>
+        <h3 class="mb-0 text-capitalize">[[${#temporals.format(primerDiaMes, 'MMMM yyyy')}]]</h3>
+        <a class="btn btn-outline-evora" th:href="@{${base}(mes=${mesSiguiente})}"><i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table class="table calendario mb-2">
+            <thead><tr><th th:each="d : ${diasSemana}">[[${d}]]</th></tr></thead>
+            <tbody>
+                <tr th:each="semana : ${semanas}">
+                    <td th:each="dia : ${semana}"
+                        th:classappend="${dia.claseCss(personal)}">
+                        <span class="numero-dia" th:text="${dia.fecha.dayOfMonth}">1</span>
+                        <th:block th:if="${dia.delMes}">
+                            <!-- Dia ocupado -->
+                            <div th:if="${dia.ocupado and !personal}"><small><i class="fa-solid fa-lock"></i> [[#{calendario.reservada}]]</small></div>
+                            <a th:if="${dia.ocupado and personal}" th:href="@{/reservacion/detalle/{id}(id=${dia.idReservacion})}" class="text-decoration-none text-reset d-block">
+                                <small><strong th:text="#{${'estado.' + dia.estado.name()}}">estado</strong><br/>[[${dia.detalle}]]</small>
+                            </a>
+                            <!-- Dia libre: el cliente (o un visitante) puede solicitarlo -->
+                            <th:block th:if="${dia.reservable}">
+                                <a th:if="${!personal}" sec:authorize="isAnonymous() or hasRole('CLIENTE')"
+                                   th:href="@{/reservacion/nueva(fecha=${dia.fecha})}">
+                                    <small><i class="fa-solid fa-circle-check"></i> [[#{calendario.disponible}]]</small>
+                                </a>
+                                <small th:if="${!personal}" sec:authorize="hasAnyRole('ADMIN','ENCARGADO')" class="text-success">
+                                    <i class="fa-solid fa-circle-check"></i> [[#{calendario.disponible}]]</small>
+                                <small th:if="${personal}" class="text-success"><i class="fa-solid fa-circle-check"></i> [[#{calendario.disponible}]]</small>
+                            </th:block>
+                        </th:block>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="small text-muted d-print-none">
+        <span class="me-3"><span class="leyenda-color" style="background:#eaf6ee"></span>[[#{calendario.disponible}]]</span>
+        <span class="me-3" th:if="${!personal}"><span class="leyenda-color" style="background:#fbe9ec"></span>[[#{calendario.reservada}]]</span>
+        <span class="me-3" th:if="${personal}"><span class="leyenda-color" style="background:#fff4d9"></span>[[#{estado.PENDIENTE}]]</span>
+        <span class="me-3" th:if="${personal}"><span class="leyenda-color" style="background:#fbe9ec"></span>[[#{estado.CONFIRMADA}]]</span>
+        <span class="me-3" th:if="${personal}"><span class="leyenda-color" style="background:#e8eaf0"></span>[[#{estado.COMPLETADA}]]</span>
+        <span class="me-3"><span class="leyenda-color" style="background:#f1eef0"></span>[[#{calendario.pasada}]]</span>
+    </div>
+</section>

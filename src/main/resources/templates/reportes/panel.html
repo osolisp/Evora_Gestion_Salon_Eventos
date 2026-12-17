@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.reportes})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.reportes}, #{reportes.subtitulo})}"></section>
+        <main class="container py-4">
+            <form th:action="@{/reportes}" method="get" class="row g-2 mb-4 align-items-end">
+                <div class="col-auto">
+                    <label for="anio" class="form-label">[[#{reportes.anio}]]</label>
+                    <input type="number" id="anio" name="anio" class="form-control" min="2000" max="2100" th:value="${anio}"/>
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-evora">[[#{accion.buscar}]]</button></div>
+            </form>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3"><div class="card text-center h-100"><div class="card-body">
+                    <div class="text-muted small">[[#{reportes.contratado}]]</div>
+                    <div class="tarjeta-precio"><span th:replace="~{general/fragmentos :: dinero(${totalContratado})}"></span></div></div></div></div>
+                <div class="col-md-3"><div class="card text-center h-100"><div class="card-body">
+                    <div class="text-muted small">[[#{reportes.cobrado}]]</div>
+                    <div class="tarjeta-precio text-success"><span th:replace="~{general/fragmentos :: dinero(${totalCobrado})}"></span></div></div></div></div>
+                <div class="col-md-3"><div class="card text-center h-100"><div class="card-body">
+                    <div class="text-muted small">[[#{reportes.porCobrar}]]</div>
+                    <div class="tarjeta-precio text-danger"><span th:replace="~{general/fragmentos :: dinero(${porCobrar})}"></span></div></div></div></div>
+                <div class="col-md-3"><div class="card text-center h-100"><div class="card-body">
+                    <div class="text-muted small">[[#{reportes.ingresosAnio}]] [[${anio}]]</div>
+                    <div class="tarjeta-precio"><span th:replace="~{general/fragmentos :: dinero(${totalIngresosAnio})}"></span></div></div></div></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card h-100"><div class="card-header"><h5 class="mb-0">[[#{reportes.ingresosPorMes}]]</h5></div>
+                        <div class="card-body"><canvas id="graficoIngresos" height="140"></canvas></div></div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card h-100"><div class="card-header"><h5 class="mb-0">[[#{reportes.porEstado}]]</h5></div>
+                        <div class="card-body"><canvas id="graficoEstados" height="200"></canvas></div></div>
+                </div>
+                <div class="col-12">
+                    <div class="card"><div class="card-header"><h5 class="mb-0">[[#{reportes.eventosPorMes}]]</h5></div>
+                        <div class="card-body"><canvas id="graficoEventos" height="90"></canvas></div></div>
+                </div>
+            </div>
+
+            <!-- Los mismos datos en tabla (siempre visibles aunque el grafico no cargue) -->
+            <div class="card mt-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped mb-0 text-center">
+                        <thead><tr><th class="text-start"></th><th th:each="m : ${meses}">[[${m}]]</th></tr></thead>
+                        <tbody>
+                            <tr><th class="text-start">[[#{reportes.eventos}]]</th><td th:each="v : ${eventosPorMes}">[[${v}]]</td></tr>
+                            <tr><th class="text-start">[[#{reportes.ingresos}]]</th><td th:each="v : ${ingresosPorMes}">[[${#numbers.formatDecimal(v, 1, 'COMMA', 0, 'POINT')}]]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+        <!-- Chart.js (tecnologia investigada por el equipo) -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Chart === 'undefined') {
+                    return; // sin internet se muestran solo las tablas
+                }
+                const meses = /*[[${meses}]]*/ [];
+                const eventos = /*[[${eventosPorMes}]]*/ [];
+                const ingresos = /*[[${ingresosPorMes}]]*/ [];
+                const estadosClaves = /*[[${estadosClaves}]]*/ [];
+                const estadosCantidad = /*[[${estadosCantidad}]]*/ [];
+                const etiquetasEstado = {
+                    PENDIENTE: /*[[#{estado.PENDIENTE}]]*/ 'Pendiente', CONFIRMADA: /*[[#{estado.CONFIRMADA}]]*/ 'Confirmada',
+                    COMPLETADA: /*[[#{estado.COMPLETADA}]]*/ 'Completada', CANCELADA: /*[[#{estado.CANCELADA}]]*/ 'Cancelada'};
+                new Chart(document.getElementById('graficoIngresos'), {
+                    type: 'bar',
+                    data: {labels: meses, datasets: [{label: /*[[#{reportes.ingresos}]]*/ 'Ingresos', data: ingresos, backgroundColor: '#4b1d3f'}]},
+                    options: {plugins: {legend: {display: false}}}
+                });
+                new Chart(document.getElementById('graficoEstados'), {
+                    type: 'doughnut',
+                    data: {labels: estadosClaves.map(k => etiquetasEstado[k]), datasets: [{data: estadosCantidad,
+                        backgroundColor: ['#e0a800', '#198754', '#6c757d', '#dc3545']}]}
+                });
+                new Chart(document.getElementById('graficoEventos'), {
+                    type: 'line',
+                    data: {labels: meses, datasets: [{label: /*[[#{reportes.eventos}]]*/ 'Eventos', data: eventos,
+                        borderColor: '#b8923f', backgroundColor: '#b8923f', tension: .3}]},
+                    options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+                });
+            });
+        </script>
+    </body>
+</html>

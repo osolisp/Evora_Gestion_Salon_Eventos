@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.inicio})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main>
+            <section class="hero">
+                <div class="container">
+                    <p class="text-uppercase mb-2" style="letter-spacing:.2em; color:#d9b45f;">[[#{index.lema}]]</p>
+                    <h1 class="hero-titulo mb-3">[[${salon['nombre']}]]</h1>
+                    <p class="lead mb-4">[[#{index.intro}]]</p>
+                    <a th:href="@{/calendario}" class="btn btn-dorado btn-lg me-2"><i class="fa-regular fa-calendar-check"></i> [[#{index.verDisponibilidad}]]</a>
+                    <a th:href="@{/paquetes}" class="btn btn-outline-light btn-lg">[[#{index.verPaquetes}]]</a>
+                </div>
+            </section>
+
+            <section class="container py-5">
+                <div class="row text-center g-4">
+                    <div class="col-md-4">
+                        <div class="icono-estadistica mb-2"><i class="fa-regular fa-calendar-days"></i></div>
+                        <h4>[[#{index.beneficio1.titulo}]]</h4>
+                        <p class="text-muted">[[#{index.beneficio1.texto}]]</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="icono-estadistica mb-2"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                        <h4>[[#{index.beneficio2.titulo}]]</h4>
+                        <p class="text-muted">[[#{index.beneficio2.texto}]]</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="icono-estadistica mb-2"><i class="fa-solid fa-wallet"></i></div>
+                        <h4>[[#{index.beneficio3.titulo}]]</h4>
+                        <p class="text-muted">[[#{index.beneficio3.texto}]]</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container pb-4" th:if="${!paquetes.isEmpty()}">
+                <h2 class="mb-4">[[#{index.paquetesDestacados}]]</h2>
+                <div class="row g-4">
+                    <div class="col-md-4" th:each="p : ${paquetes}">
+                        <div class="card h-100">
+                            <img th:if="${p.rutaImagen != null and p.rutaImagen != ''}" th:src="@{${p.rutaImagen}}" class="card-img-top" alt="" style="height:140px;object-fit:cover"/>
+                            <div th:unless="${p.rutaImagen != null and p.rutaImagen != ''}" class="imagen-placeholder"><i class="fa-solid fa-gift"></i></div>
+                            <div class="card-body">
+                                <h5 class="card-title">[[${p.nombre}]]</h5>
+                                <p class="card-text text-muted">[[${p.descripcion}]]</p>
+                            </div>
+                            <div class="card-footer bg-white border-0 pb-3">
+                                <span class="tarjeta-precio"><span th:replace="~{general/fragmentos :: dinero(${p.precio})}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4"><a th:href="@{/paquetes}" class="btn btn-outline-evora">[[#{index.verTodos}]]</a></div>
+            </section>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

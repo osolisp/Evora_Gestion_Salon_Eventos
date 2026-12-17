@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.calendario})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.calendario}, #{reservacion.subtituloCalendario})}"></section>
+        <main class="container py-4">
+            <div class="mb-3 d-print-none">
+                <a th:href="@{/reservacion/listado}" class="btn btn-outline-evora"><i class="fa-solid fa-list-check"></i> [[#{plantilla.reservaciones}]]</a>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> [[#{accion.imprimir}]]</button>
+            </div>
+            <div th:replace="~{calendario/fragmentos :: grilla(true)}"></div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

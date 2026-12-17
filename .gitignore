@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+nbproject/private/
+.vscode/
+.DS_Store
+*.log
+# Credenciales: nunca subir a GitHub
+src/main/resources/firebase/*.json
+# Imagenes subidas con almacenamiento local
+uploads/

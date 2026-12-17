@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{reservacion.nueva})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{reservacion.nueva}, #{reservacion.subtitulo})}"></section>
+        <main class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="alert alert-success" th:if="${fecha != null and fechaDisponible}">
+                        <i class="fa-solid fa-circle-check"></i> [[${#temporals.format(fecha, 'dd/MM/yyyy')}]]: [[#{calendario.disponible}]]
+                    </div>
+                    <div class="alert alert-danger" th:if="${fecha != null and !fechaDisponible}">
+                        <i class="fa-solid fa-circle-xmark"></i> [[${#temporals.format(fecha, 'dd/MM/yyyy')}]]: [[#{reservacion.error.fechaOcupada}]]
+                        <a th:href="@{/calendario}" class="alert-link">[[#{reservacion.verCalendario}]]</a>
+                    </div>
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <form id="solicitudForm" th:action="@{/reservacion/solicitar}" method="post" class="row g-3"
+                                  th:data-base="${precioBase}" th:data-simbolo="#{moneda.simbolo}">
+                                <div class="col-md-4">
+                                    <label for="fechaEvento" class="form-label">[[#{evento.fecha}]]</label>
+                                    <input type="date" id="fechaEvento" name="fechaEvento" class="form-control" th:value="${fecha}" required/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="horaInicio" class="form-label">[[#{evento.horaInicio}]]</label>
+                                    <input type="time" id="horaInicio" name="horaInicio" class="form-control" value="18:00" required/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="horaFin" class="form-label">[[#{evento.horaFin}]]</label>
+                                    <input type="time" id="horaFin" name="horaFin" class="form-control" value="23:00" required/>
+                                </div>
+                                <th:block th:replace="~{general/solicitud :: opcionesEvento}"></th:block>
+                                <div class="col-12 d-flex gap-2">
+                                    <button type="submit" class="btn btn-evora"><i class="fa-solid fa-calendar-check"></i> [[#{reservacion.enviar}]]</button>
+                                    <a th:href="@{/calendario}" class="btn btn-outline-secondary">[[#{accion.cancelar}]]</a>
+                                </div>
+                                <div class="col-12 small text-muted">[[#{reservacion.nota}]]</div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        <script th:src="@{/js/modulos/solicitud.js}"></script>
+    </body>
+</html>

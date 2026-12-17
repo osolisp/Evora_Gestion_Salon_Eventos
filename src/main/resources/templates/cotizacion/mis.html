@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head(#{plantilla.miscotizaciones})}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <section th:replace="~{general/fragmentos :: tituloPagina(#{plantilla.miscotizaciones}, #{cotizacion.subtituloMis})}"></section>
+        <main class="container py-4">
+            <div class="mb-3">
+                <a th:href="@{/cotizacion/nueva}" class="btn btn-evora"><i class="fa-solid fa-plus"></i> [[#{cotizacion.nueva}]]</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-12" th:each="c : ${cotizaciones}">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <strong>[[#{cotizacion.numero}]] #[[${c.idCotizacion}]] - [[#{${'tipoEvento.' + c.tipoEvento.name()}}]]</strong>
+                            <span th:replace="~{general/fragmentos :: badgeEstado(${c.estado})}"></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <p class="mb-1"><i class="fa-regular fa-calendar"></i> [[#{evento.fecha}]]: <strong>[[${#temporals.format(c.fechaEvento, 'dd/MM/yyyy')}]]</strong>
+                                        &nbsp; <i class="fa-solid fa-users"></i> [[#{evento.invitados}]]: <strong>[[${c.cantidadInvitados}]]</strong></p>
+                                    <p class="mb-1"><i class="fa-solid fa-gift"></i> [[#{evento.paquete}]]:
+                                        <strong th:text="${c.paquete != null} ? ${c.paquete.nombre} : #{evento.sinPaquete}"></strong></p>
+                                    <p class="mb-1" th:if="${!c.servicios.isEmpty()}"><i class="fa-solid fa-bell-concierge"></i> [[#{evento.servicios}]]:
+                                        <span th:each="s, st : ${c.servicios}">[[${s.nombre}]]<span th:unless="${st.last}">, </span></span></p>
+                                    <p class="mb-1 text-muted" th:if="${c.observaciones != null}">[[${c.observaciones}]]</p>
+                                    <div class="alert alert-info mt-2 mb-0" th:if="${c.respuesta != null}">
+                                        <strong>[[#{cotizacion.respuesta}]]:</strong> [[${c.respuesta}]]
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <div class="text-muted small" th:text="${c.estado.name() == 'PENDIENTE'} ? #{cotizacion.precioEstimado} : #{cotizacion.precioFinal}"></div>
+                                    <div class="tarjeta-precio"><span th:replace="~{general/fragmentos :: dinero(${c.precio})}"></span></div>
+                                    <a class="btn btn-sm btn-outline-evora mt-2" th:if="${c.fechaEvento.isAfter(hoy)}"
+                                       th:href="@{/reservacion/nueva(fecha=${c.fechaEvento})}">[[#{cotizacion.reservar}]]</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 text-center text-muted py-4" th:if="${cotizaciones.isEmpty()}">[[#{cotizacion.vacia}]]</div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
