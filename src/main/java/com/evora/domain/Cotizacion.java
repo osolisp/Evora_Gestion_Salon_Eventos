@@ -43,20 +43,20 @@ public class Cotizacion implements Serializable {
     @Column(columnDefinition = "TEXT")
     private String observaciones;
 
-    /** Precio estimado al solicitar; el encargado puede ajustarlo al responder. */
+    /**Precio estimado al solicitar, el encargado puede ajustarlo al responder.*/
     @Column(precision = 12, scale = 2, nullable = false)
     private BigDecimal precio;
-
+    
     @Column(columnDefinition = "TEXT")
     private String respuesta;
-
+    
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
     private EstadoCotizacion estado;
-
+    
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "cotizacion_servicio",
-            joinColumns = @JoinColumn(name = "id_cotizacion"),
-            inverseJoinColumns = @JoinColumn(name = "id_servicio"))
-    private Set<Servicio> servicios = new HashSet<>();
+            joinColumns= @JoinColumn(name ="id_cotizacion"),
+            inverseJoinColumns= @JoinColumn(name = "id_servicio"))
+    private Set <Servicio> servicios = new HashSet <>();
 }
