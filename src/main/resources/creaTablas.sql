@@ -1,6 +1,6 @@
 /*
   Base de datos de Evora (salon de eventos)
-  Ojo: borra la base evora si ya existe
+  
 */
 set names utf8mb4;
 drop database if exists evora;
