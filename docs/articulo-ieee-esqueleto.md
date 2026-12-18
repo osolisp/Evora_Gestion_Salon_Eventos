@@ -17,7 +17,7 @@ Contexto del sector de eventos en Costa Rica, problema, objetivo general y espec
 Compare 3–5 sistemas o artículos de gestión de reservaciones (con referencias IEEE). Indique qué aporta Évora.
 
 ## III. Metodología
-Metodología de desarrollo del equipo, historias de usuario (20), prototipo, modelo de datos (14 tablas), reparto de trabajo en GitHub.
+Metodología de desarrollo del equipo, historias de usuario (20), prototipo, modelo de datos (13 tablas), reparto de trabajo en GitHub.
 
 ## IV. Diseño e implementación
 - Arquitectura por capas (Controller, Service, Repository, Domain) y diagrama.

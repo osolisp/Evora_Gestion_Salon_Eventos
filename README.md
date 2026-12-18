@@ -36,7 +36,16 @@ docs/            → guía de GitHub, checklist de evidencias, esqueletos del ar
 
 **Requisitos:** JDK 21, Maven 3.9+, MySQL 8.
 
-1. **Base de datos:** ejecutar `src/main/resources/creaTablas.sql` en MySQL (crea la base `evora`, los usuarios de BD, las 14 tablas, y carga datos de ejemplo: información del salón, servicios, paquetes, roles y rutas de seguridad).
+1. **Base de datos:** `src/main/resources/creaTablas.sql` crea la base `evora`, los usuarios de BD y las 13 tablas, y la puebla con datos de ejemplo (información del salón, servicios, paquetes, roles, rutas de seguridad, 5 usuarios, 7 reservaciones, 6 pagos y 3 cotizaciones).
+   > **Atención:** el script borra y vuelve a crear la base `evora` y sus usuarios de BD. Se perderán los datos que ya tenga.
+
+   Desde la carpeta del proyecto, en PowerShell (pide la clave de `root`):
+
+   ```powershell
+   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source src/main/resources/creaTablas.sql"
+   ```
+
+   También se puede abrir el archivo en MySQL Workbench y ejecutarlo completo.
 2. **Configuración:** revisar `src/main/resources/application.properties`:
    - `spring.datasource.url / username / password` (por defecto `usuario_evora` / `Usuar1o_Evora.` del script).
    - `server.port` (8080; en clases se usó el 80).
@@ -56,13 +65,15 @@ Por defecto las imágenes de servicios, paquetes y perfiles se guardan en la car
 
 ## Usuarios de prueba (uno por rol)
 
-Se crean automáticamente la primera vez que arranca la aplicación con la tabla `usuario` vacía (`evora.datos-demo=true`):
+Los crea `creaTablas.sql`, con las contraseñas cifradas con BCrypt:
 
 | Rol | Correo | Contraseña |
 |---|---|---|
 | Administrador | admin@evora.com | Admin123! |
 | Encargado de eventos | encargado@evora.com | Encargado123! |
 | Cliente | cliente@evora.com | Cliente123! |
+
+Hay dos clientes más (`laura@evora.com` y `diego@evora.com`) con la misma contraseña de cliente. Las fechas de las reservaciones de ejemplo se calculan a partir del día en que se ejecuta el script, así que siempre hay eventos pasados y futuros.
 
 ## Módulos y rutas
 
@@ -85,7 +96,7 @@ Se crean automáticamente la primera vez que arranca la aplicación con la tabla
 
 | Requisito | Cómo se cumple |
 |---|---|
-| BD con al menos 8 tablas | 14 tablas: `constante`, `rol`, `usuario`, `usuario_rol`, `ruta`, `servicio`, `paquete`, `paquete_servicio`, `reservacion`, `reservacion_servicio`, `pago`, `cotizacion`, `cotizacion_servicio`. |
+| BD con al menos 8 tablas | 13 tablas: `constante`, `rol`, `usuario`, `usuario_rol`, `ruta`, `servicio`, `paquete`, `paquete_servicio`, `reservacion`, `reservacion_servicio`, `pago`, `cotizacion`, `cotizacion_servicio`. |
 | Tabla transaccional | `reservacion`, `pago` y `cotizacion` registran las operaciones del sistema. |
 | Autenticación y autorización con roles reales | Spring Security, contraseñas con BCrypt, roles `ADMIN`, `ENCARGADO`, `CLIENTE`; las rutas por rol se leen de la tabla `ruta`. |
 | Restricción de accesos por rol | Rutas (tabla `ruta`), menú por rol (`sec:authorize`) y validación en servicios (un cliente solo ve sus reservaciones). |
